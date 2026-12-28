@@ -243,11 +243,14 @@ class StatisticsUploader(Thread):
             return
         # (try to) read the token
         try:
-            token = get_secret('tokens/dt1')
+            try:
+                token = get_secret('tokens/dt')
+            except FileNotFoundError:
+                token = get_secret('tokens/dt1')
             DuckietownToken.from_string(token)
         except FileNotFoundError:
             # no token? nothing to do
-            app.logger.warning('No secret token dt1 found. Cannot share statistics.')
+            app.logger.warning('No secret token dt or dt1 found. Cannot share statistics.')
             return
         except dt_authentication.InvalidToken as e:
             # no token? nothing to do
