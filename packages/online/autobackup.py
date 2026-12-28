@@ -34,10 +34,13 @@ class AutoBackupWorker(Thread):
         app = DTProcess.get_instance()
         # (try to) read the token
         try:
-            token = get_secret('tokens/dt1')
+            try:
+                token = get_secret('tokens/dt')
+            except FileNotFoundError:
+                token = get_secret('tokens/dt1')
         except FileNotFoundError:
             # no token? nothing to do
-            app.logger.warning('No secret token dt1 found. Cannot backup device.')
+            app.logger.warning('No secret token dt or dt1 found. Cannot backup device.')
             return
         user_id = DuckietownToken.from_string(token).uid
         # read the permissions
